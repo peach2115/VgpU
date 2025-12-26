@@ -1,0 +1,1752 @@
+import { useState } from "react";
+import {
+  X,
+  Search,
+  Bell,
+  Calendar,
+  Mail,
+  Eye,
+  Edit2,
+  ChevronLeft,
+  ChevronRight,
+  Upload,
+  Download,
+  Phone,
+  Settings,
+  HelpCircle,
+  LogOut,
+  FileText,
+  BarChart3,
+  Shield,
+} from "lucide-react";
+import logoVGPU from "figma:asset/f2cf1f3141457cd0137ad691f4aabf715fd71e5b.png";
+import logoIcon from "figma:asset/65966376760f3d9b53127dea20f46c0c10cd68b8.png";
+
+type Screen =
+  | "login"
+  | "dashboard"
+  | "debts"
+  | "calendar"
+  | "student-card"
+  | "create-retake"
+  | "documents"
+  | "reports"
+  | "admin"
+  | "settings"
+  | "help";
+
+export default function App() {
+  const [currentScreen, setCurrentScreen] =
+    useState<Screen>("login");
+  const [showStudentCard, setShowStudentCard] = useState(false);
+  const [selectedStudents, setSelectedStudents] = useState<
+    number[]
+  >([]);
+  const [retakeStep, setRetakeStep] = useState(1);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {currentScreen === "login" && (
+        <LoginScreen
+          onLogin={() => setCurrentScreen("dashboard")}
+        />
+      )}
+      {currentScreen === "dashboard" && (
+        <DashboardScreen onNavigate={setCurrentScreen} />
+      )}
+      {currentScreen === "debts" && (
+        <DebtsScreen
+          onNavigate={setCurrentScreen}
+          onShowStudent={() => setShowStudentCard(true)}
+          selectedStudents={selectedStudents}
+          setSelectedStudents={setSelectedStudents}
+        />
+      )}
+      {currentScreen === "calendar" && (
+        <CalendarScreen onNavigate={setCurrentScreen} />
+      )}
+      {currentScreen === "create-retake" && (
+        <CreateRetakeScreen
+          onNavigate={setCurrentScreen}
+          step={retakeStep}
+          setStep={setRetakeStep}
+        />
+      )}
+      {currentScreen === "documents" && (
+        <GenericScreen 
+          title="Документооборот" 
+          active="docs"
+          onNavigate={setCurrentScreen}
+        >
+          <DocumentsContent />
+        </GenericScreen>
+      )}
+      {currentScreen === "reports" && (
+        <GenericScreen 
+          title="Отчетность"
+          active="reports"
+          onNavigate={setCurrentScreen}
+        >
+          <ReportsContent />
+        </GenericScreen>
+      )}
+      {currentScreen === "admin" && (
+        <GenericScreen 
+          title="Администрирование"
+          active="admin"
+          onNavigate={setCurrentScreen}
+        >
+          <AdminContent />
+        </GenericScreen>
+      )}
+      {currentScreen === "settings" && (
+        <GenericScreen 
+          title="Настройки"
+          active="settings"
+          onNavigate={setCurrentScreen}
+        >
+          <SettingsContent />
+        </GenericScreen>
+      )}
+      {currentScreen === "help" && (
+        <GenericScreen 
+          title="Помощь"
+          active="help"
+          onNavigate={setCurrentScreen}
+        >
+          <HelpContent />
+        </GenericScreen>
+      )}
+
+      {showStudentCard && (
+        <StudentCardModal
+          onClose={() => setShowStudentCard(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function LoginScreen({ onLogin }: { onLogin: () => void }) {
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = () => {
+    setLoading(true);
+    setTimeout(() => {
+      onLogin();
+    }, 1000);
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#1976D2]/10 to-[#DC004E]/10">
+      <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
+        <div className="flex justify-center mb-8">
+          <img
+            src={logoVGPU}
+            alt="ВГПУ Логотип"
+            className="w-32 h-32 object-contain"
+          />
+        </div>
+
+        <h1 className="text-center mb-8">Вход в систему</h1>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block mb-2 text-sm">Email</label>
+            <input
+              type="email"
+              placeholder="example@vgpu.ru"
+              className="w-full border border-[#E0E0E0] rounded px-4 focus:outline-none focus:border-[#1976D2] focus:ring-2 focus:ring-[#1976D2]/20"
+              style={{ height: "48px" }}
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2 text-sm">Пароль</label>
+            <div className="relative">
+              <input
+                type="password"
+                placeholder="••••••••"
+                className="w-full border border-[#E0E0E0] rounded px-4 pr-12 focus:outline-none focus:border-[#1976D2] focus:ring-2 focus:ring-[#1976D2]/20"
+                style={{ height: "48px" }}
+              />
+              <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <Eye className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              type="checkbox"
+              id="remember"
+              className="w-4 h-4 mr-2"
+            />
+            <label htmlFor="remember" className="text-sm">
+              Запомнить меня
+            </label>
+          </div>
+
+          <button
+            onClick={handleLogin}
+            disabled={loading}
+            className="w-full bg-[#1976D2] text-white px-6 py-3 rounded hover:bg-[#1565C0] active:bg-[#0D47A1] transition-colors disabled:bg-[#E0E0E0] disabled:text-[#9E9E9E] flex items-center justify-center"
+            style={{ height: "48px" }}
+          >
+            {loading ? (
+              <>
+                <span className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
+                Вход...
+              </>
+            ) : (
+              "Войти"
+            )}
+          </button>
+
+          <div className="text-center">
+            <a
+              href="#"
+              className="text-sm text-[#1976D2] hover:underline"
+            >
+              Забыли пароль?
+            </a>
+          </div>
+
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-300"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-white text-gray-500">
+                или
+              </span>
+            </div>
+          </div>
+
+          <button
+            className="w-full bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-4 py-2 rounded hover:bg-[#1976D2] hover:text-white transition-colors"
+            style={{ height: "36px" }}
+          >
+            Войти через ЭЦП
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DashboardScreen({
+  onNavigate,
+}: {
+  onNavigate: (screen: Screen) => void;
+}) {
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar active="dashboard" onNavigate={onNavigate} />
+
+      <div className="flex-1">
+        <Header />
+
+        <main className="p-6">
+          <div className="mb-6">
+            <h2 className="mb-1">
+              Добрый день, Иванов Иван Иванович!
+            </h2>
+            <p className="text-xs text-gray-500">
+              Вы заходили сегодня в 09:30
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Виджет 1: Задолженности */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h4 className="mb-4">
+                Задолженности по направлению
+              </h4>
+              <div className="h-48 flex items-end justify-around gap-2 border-b border-l border-gray-200 pb-4">
+                <div className="flex flex-col items-center gap-2">
+                  <div
+                    className="w-16 bg-[#F44336]"
+                    style={{ height: "120px" }}
+                  ></div>
+                  <span className="text-xs">Экзамены</span>
+                  <span className="text-xs">45</span>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  <div
+                    className="w-16 bg-[#FF9800]"
+                    style={{ height: "80px" }}
+                  ></div>
+                  <span className="text-xs">Зачеты</span>
+                  <span className="text-xs">32</span>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  <div
+                    className="w-16 bg-[#2196F3]"
+                    style={{ height: "50px" }}
+                  ></div>
+                  <span className="text-xs">Курсовые</span>
+                  <span className="text-xs">18</span>
+                </div>
+              </div>
+              <button
+                onClick={() => onNavigate("debts")}
+                className="text-[#1976D2] mt-4 hover:underline text-sm"
+              >
+                Подробный отчет
+              </button>
+            </div>
+
+            {/* Виджет 2: Ближайшие пересдачи */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h4 className="mb-4">Пересдачи на этой неделе</h4>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center py-2 border-b">
+                  <div>
+                    <p className="text-sm">15.01.2024, 14:30</p>
+                    <p className="text-xs text-gray-500">
+                      Физика
+                    </p>
+                  </div>
+                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                    5 студентов
+                  </span>
+                </div>
+                <div className="flex justify-between items-center py-2 border-b">
+                  <div>
+                    <p className="text-sm">16.01.2024, 10:00</p>
+                    <p className="text-xs text-gray-500">
+                      Математический анализ
+                    </p>
+                  </div>
+                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                    3 студента
+                  </span>
+                </div>
+                <div className="flex justify-between items-center py-2">
+                  <div>
+                    <p className="text-sm">18.01.2024, 16:00</p>
+                    <p className="text-xs text-gray-500">
+                      Базы данных
+                    </p>
+                  </div>
+                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                    8 студентов
+                  </span>
+                </div>
+              </div>
+              <button
+                onClick={() => onNavigate("calendar")}
+                className="w-full mt-4 bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-4 py-2 rounded hover:bg-[#1976D2] hover:text-white transition-colors"
+                style={{ height: "36px" }}
+              >
+                Календарь
+              </button>
+            </div>
+
+            {/* Виджет 3: Срочные действия */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h4 className="mb-4">Требуют внимания</h4>
+              <div className="space-y-3">
+                <div className="flex items-start gap-3 p-3 bg-red-50 rounded border-l-4 border-red-500">
+                  <span className="text-2xl">🔴</span>
+                  <div>
+                    <p className="text-sm">
+                      Уведомить 5 студентов об отчислении
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Срок: 20.01.2024
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 bg-orange-50 rounded border-l-4 border-orange-500">
+                  <span className="text-2xl">🟠</span>
+                  <div>
+                    <p className="text-sm">
+                      Подтвердить состав комиссии
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Срок: 22.01.2024
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                  <span className="text-2xl">🔵</span>
+                  <div>
+                    <p className="text-sm">
+                      Согласовать приказы
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Срок: 25.01.2024
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Виджет 4: Статистика */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h4 className="mb-4">Динамика за месяц</h4>
+              <div className="h-32 relative">
+                <svg
+                  className="w-full h-full"
+                  viewBox="0 0 300 100"
+                >
+                  <polyline
+                    points="0,80 50,70 100,50 150,40 200,35 250,30 300,25"
+                    fill="none"
+                    stroke="#4CAF50"
+                    strokeWidth="3"
+                  />
+                  <circle
+                    cx="300"
+                    cy="25"
+                    r="4"
+                    fill="#4CAF50"
+                  />
+                </svg>
+              </div>
+              <div className="mt-4 p-4 bg-green-50 rounded">
+                <p className="text-center">
+                  <span className="text-2xl text-green-600">
+                    85%
+                  </span>
+                </p>
+                <p className="text-center text-sm text-gray-600">
+                  задолженностей ликвидировано
+                </p>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function DebtsScreen({
+  onNavigate,
+  onShowStudent,
+  selectedStudents,
+  setSelectedStudents,
+}: {
+  onNavigate: (screen: Screen) => void;
+  onShowStudent: () => void;
+  selectedStudents: number[];
+  setSelectedStudents: (ids: number[]) => void;
+}) {
+  const students = [
+    {
+      id: 1,
+      name: "Иванов И.И.",
+      group: "ЕФ-401",
+      subject: "Физика",
+      type: "Экзамен",
+      date: "15.12.2023",
+      deadline: "15.01.2024",
+      status: "active",
+    },
+    {
+      id: 2,
+      name: "Петрова М.С.",
+      group: "МИ-302",
+      subject: "Математический анализ",
+      type: "Зачет",
+      date: "20.12.2023",
+      deadline: "20.01.2024",
+      status: "completed",
+    },
+    {
+      id: 3,
+      name: "Сидоров А.П.",
+      group: "ИКТ-201",
+      subject: "Базы данных",
+      type: "Курсовая",
+      date: "10.12.2023",
+      deadline: "10.02.2024",
+      status: "in-progress",
+    },
+  ];
+
+  const toggleStudent = (id: number) => {
+    if (selectedStudents.includes(id)) {
+      setSelectedStudents(
+        selectedStudents.filter((i) => i !== id),
+      );
+    } else {
+      setSelectedStudents([...selectedStudents, id]);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar active="debts" onNavigate={onNavigate} />
+
+      <div className="flex-1">
+        <Header />
+
+        <main className="p-6">
+          <h2 className="mb-6">Списки задолжников</h2>
+
+          {/* Фильтры */}
+          <div className="bg-white rounded-lg shadow-sm p-4 mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              <select
+                className="border border-[#E0E0E0] rounded px-4"
+                style={{ height: "48px" }}
+              >
+                <option>Направление</option>
+                <option>Естествознание-физика</option>
+                <option>Математика-информатика</option>
+                <option>Информатика и ИКТ</option>
+              </select>
+              <select
+                className="border border-[#E0E0E0] rounded px-4"
+                style={{ height: "48px" }}
+              >
+                <option>Курс</option>
+                <option>1 курс</option>
+                <option>2 курс</option>
+                <option>3 курс</option>
+                <option>4 курс</option>
+              </select>
+              <select
+                className="border border-[#E0E0E0] rounded px-4"
+                style={{ height: "48px" }}
+              >
+                <option>Группа</option>
+              </select>
+              <select
+                className="border border-[#E0E0E0] rounded px-4"
+                style={{ height: "48px" }}
+              >
+                <option>Тип задолженности</option>
+                <option>Экзамен</option>
+                <option>Зачет</option>
+                <option>Курсовая</option>
+              </select>
+              <input
+                type="text"
+                placeholder="ФИО или номер зачетки"
+                className="border border-[#E0E0E0] rounded px-4"
+                style={{ height: "48px" }}
+              />
+            </div>
+            <div className="flex gap-2 mt-4">
+              <button className="text-[#1976D2] px-4 py-2 rounded hover:bg-gray-100">
+                Сбросить
+              </button>
+              <button className="bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-4 py-2 rounded hover:bg-[#1976D2] hover:text-white">
+                Сохранить фильтр
+              </button>
+            </div>
+          </div>
+
+          {/* Массовые действия */}
+          {selectedStudents.length > 0 && (
+            <div className="bg-[#1976D2] text-white rounded-lg p-4 mb-4 flex items-center justify-between">
+              <span>
+                Выбрано {selectedStudents.length} студента
+              </span>
+              <div className="flex gap-2">
+                <button className="bg-white text-[#1976D2] px-4 py-2 rounded flex items-center gap-2">
+                  <Mail className="w-4 h-4" />
+                  Уведомить
+                </button>
+                <button
+                  onClick={() => onNavigate("create-retake")}
+                  className="bg-white text-[#1976D2] px-4 py-2 rounded flex items-center gap-2"
+                >
+                  <Calendar className="w-4 h-4" />
+                  Создать пересдачу
+                </button>
+                <button className="bg-white text-[#1976D2] px-4 py-2 rounded flex items-center gap-2">
+                  <Download className="w-4 h-4" />
+                  Экспорт
+                </button>
+                <button
+                  onClick={() => setSelectedStudents([])}
+                  className="bg-transparent border border-white text-white px-4 py-2 rounded"
+                >
+                  Снять выделение
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Таблица */}
+          <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-[#F5F5F5] text-[#212121]">
+                <tr>
+                  <th className="p-4 text-left">
+                    <input
+                      type="checkbox"
+                      className="w-4 h-4"
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedStudents(
+                            students.map((s) => s.id),
+                          );
+                        } else {
+                          setSelectedStudents([]);
+                        }
+                      }}
+                    />
+                  </th>
+                  <th className="p-4 text-left">ФИО</th>
+                  <th className="p-4 text-left">Группа</th>
+                  <th className="p-4 text-left">Дисциплина</th>
+                  <th className="p-4 text-left">Тип</th>
+                  <th className="p-4 text-left">Дата</th>
+                  <th className="p-4 text-left">Срок</th>
+                  <th className="p-4 text-left">Статус</th>
+                  <th className="p-4 text-left">Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                {students.map((student) => (
+                  <tr
+                    key={student.id}
+                    className="border-t hover:bg-[#FAFAFA] transition-colors"
+                  >
+                    <td className="p-4">
+                      <input
+                        type="checkbox"
+                        className="w-4 h-4"
+                        checked={selectedStudents.includes(
+                          student.id,
+                        )}
+                        onChange={() =>
+                          toggleStudent(student.id)
+                        }
+                      />
+                    </td>
+                    <td className="p-4">{student.name}</td>
+                    <td className="p-4">{student.group}</td>
+                    <td className="p-4">{student.subject}</td>
+                    <td className="p-4">{student.type}</td>
+                    <td className="p-4">{student.date}</td>
+                    <td className="p-4">{student.deadline}</td>
+                    <td className="p-4">
+                      {student.status === "active" && (
+                        <span className="text-red-600">
+                          🔴 Активная
+                        </span>
+                      )}
+                      {student.status === "completed" && (
+                        <span className="text-green-600">
+                          🟢 Ликвидирована
+                        </span>
+                      )}
+                      {student.status === "in-progress" && (
+                        <span className="text-orange-600">
+                          🟡 В процессе
+                        </span>
+                      )}
+                    </td>
+                    <td className="p-4">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={onShowStudent}
+                          className="text-[#1976D2] hover:bg-blue-50 p-2 rounded"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button className="text-[#1976D2] hover:bg-blue-50 p-2 rounded">
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button className="text-[#1976D2] hover:bg-blue-50 p-2 rounded">
+                          <Mail className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Пагинация */}
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-sm">Показать по:</span>
+              <select className="border border-[#E0E0E0] rounded px-2 py-1">
+                <option>25</option>
+                <option>50</option>
+                <option>100</option>
+              </select>
+              <span className="text-sm">записей</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button className="px-3 py-1 border rounded hover:bg-gray-100">
+                ◀
+              </button>
+              <button className="px-3 py-1 bg-[#1976D2] text-white rounded">
+                1
+              </button>
+              <button className="px-3 py-1 border rounded hover:bg-gray-100">
+                2
+              </button>
+              <button className="px-3 py-1 border rounded hover:bg-gray-100">
+                3
+              </button>
+              <span>...</span>
+              <button className="px-3 py-1 border rounded hover:bg-gray-100">
+                10
+              </button>
+              <button className="px-3 py-1 border rounded hover:bg-gray-100">
+                ▶
+              </button>
+            </div>
+            <span className="text-sm">Всего записей: 245</span>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function CalendarScreen({
+  onNavigate,
+}: {
+  onNavigate: (screen: Screen) => void;
+}) {
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar active="calendar" onNavigate={onNavigate} />
+
+      <div className="flex-1">
+        <Header />
+
+        <main className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-4">
+              <button className="p-2 hover:bg-gray-100 rounded">
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <h3>15-21 января 2024</h3>
+              <button className="p-2 hover:bg-gray-100 rounded">
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex border rounded overflow-hidden">
+                <button className="px-4 py-2 bg-[#1976D2] text-white">
+                  Неделя
+                </button>
+                <button className="px-4 py-2 hover:bg-gray-100">
+                  Месяц
+                </button>
+                <button className="px-4 py-2 hover:bg-gray-100">
+                  Список
+                </button>
+              </div>
+              <button className="bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-4 py-2 rounded">
+                Сегодня
+              </button>
+              <button
+                onClick={() => onNavigate("create-retake")}
+                className="bg-[#1976D2] text-white px-6 py-2 rounded"
+              >
+                Создать пересдачу
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+            <div className="grid grid-cols-8 border-b">
+              <div className="p-4 border-r bg-[#F5F5F5]"></div>
+              {[
+                "Пн 15",
+                "Вт 16",
+                "Ср 17",
+                "Чт 18",
+                "Пт 19",
+                "Сб 20",
+                "Вс 21",
+              ].map((day) => (
+                <div
+                  key={day}
+                  className="p-4 text-center border-r bg-[#F5F5F5]"
+                >
+                  {day}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-8">
+              <div className="border-r">
+                {[
+                  "09:00",
+                  "10:00",
+                  "11:00",
+                  "12:00",
+                  "13:00",
+                  "14:00",
+                  "15:00",
+                  "16:00",
+                ].map((time) => (
+                  <div
+                    key={time}
+                    className="p-4 text-sm text-gray-500 border-b"
+                    style={{ height: "80px" }}
+                  >
+                    {time}
+                  </div>
+                ))}
+              </div>
+
+              {[0, 1, 2, 3, 4, 5, 6].map((day) => (
+                <div key={day} className="border-r relative">
+                  {day === 1 && (
+                    <div className="absolute top-[320px] left-2 right-2 bg-[#1976D2] text-white p-2 rounded text-xs">
+                      <div>14:30-16:00</div>
+                      <div>Физика</div>
+                      <div>А-301</div>
+                    </div>
+                  )}
+                  {day === 3 && (
+                    <div className="absolute top-[80px] left-2 right-2 bg-[#4CAF50] text-white p-2 rounded text-xs">
+                      <div>10:00-11:30</div>
+                      <div>Мат. анализ</div>
+                      <div>Б-205</div>
+                    </div>
+                  )}
+                  {Array(8)
+                    .fill(0)
+                    .map((_, i) => (
+                      <div
+                        key={i}
+                        className="border-b"
+                        style={{ height: "80px" }}
+                      ></div>
+                    ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-[#1976D2] rounded"></div>
+              <span className="text-sm">Запланировано</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-[#FF9800] rounded"></div>
+              <span className="text-sm">В процессе</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-[#4CAF50] rounded"></div>
+              <span className="text-sm">Завершено</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-[#9E9E9E] rounded"></div>
+              <span className="text-sm">Отменено</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function CreateRetakeScreen({
+  onNavigate,
+  step,
+  setStep,
+}: {
+  onNavigate: (screen: Screen) => void;
+  step: number;
+  setStep: (s: number) => void;
+}) {
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar active="debts" onNavigate={onNavigate} />
+
+      <div className="flex-1">
+        <Header />
+
+        <main className="p-6">
+          <h2 className="mb-2">
+            Создание пересдачи - Шаг {step}/4
+          </h2>
+          <p className="text-gray-600 mb-6">
+            {step === 1 && "Выберите студентов"}
+            {step === 2 && "Параметры пересдачи"}
+            {step === 3 && "Уведомления"}
+            {step === 4 && "Подтверждение"}
+          </p>
+
+          {/* Прогресс-бар */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-2">
+              {[1, 2, 3, 4].map((s) => (
+                <div key={s} className="flex items-center">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center ${s <= step ? "bg-[#1976D2] text-white" : "bg-gray-200"}`}
+                  >
+                    {s}
+                  </div>
+                  {s < 4 && (
+                    <div
+                      className={`w-20 h-1 ${s < step ? "bg-[#1976D2]" : "bg-gray-200"}`}
+                    ></div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {step === 1 && (
+            <div className="grid grid-cols-3 gap-6">
+              <div className="col-span-2 bg-white rounded-lg shadow-sm p-6">
+                <input
+                  type="text"
+                  placeholder="Поиск студентов..."
+                  className="w-full border border-[#E0E0E0] rounded px-4 mb-4"
+                  style={{ height: "48px" }}
+                />
+
+                <div className="space-y-2">
+                  {[
+                    {
+                      name: "Иванов И.И.",
+                      group: "ЕФ-401",
+                      subject: "Физика",
+                    },
+                    {
+                      name: "Петрова М.С.",
+                      group: "МИ-302",
+                      subject: "Математический анализ",
+                    },
+                    {
+                      name: "Сидоров А.П.",
+                      group: "ИКТ-201",
+                      subject: "Базы данных",
+                    },
+                  ].map((student, i) => (
+                    <label
+                      key={i}
+                      className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        className="w-4 h-4"
+                      />
+                      <div className="flex-1">
+                        <p>{student.name}</p>
+                        <p className="text-sm text-gray-500">
+                          {student.group} • {student.subject}
+                        </p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h4 className="mb-4">Выбрано: 3 студента</h4>
+                <div className="space-y-2">
+                  {[
+                    { name: "Иванов И.И.", group: "ЕФ-401" },
+                    { name: "Петрова М.С.", group: "МИ-302" },
+                    { name: "Сидоров А.П.", group: "ИКТ-201" },
+                  ].map((student, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center gap-2 p-2 bg-blue-50 rounded"
+                    >
+                      <div className="w-8 h-8 bg-[#1976D2] rounded-full flex items-center justify-center text-white">
+                        {student.name[0]}
+                      </div>
+                      <div className="flex-1">
+                        <span className="text-sm block">
+                          {student.name}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          {student.group}
+                        </span>
+                      </div>
+                      <button className="text-gray-400 hover:text-red-500">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="bg-white rounded-lg shadow-sm p-6 max-w-2xl">
+              <div className="space-y-4">
+                <div>
+                  <label className="block mb-2 text-sm">
+                    Дисциплина
+                  </label>
+                  <select
+                    className="w-full border border-[#E0E0E0] rounded px-4"
+                    style={{ height: "48px" }}
+                  >
+                    <option>Выберите дисциплину</option>
+                    <option>Физика</option>
+                    <option>Математический анализ</option>
+                    <option>Базы данных</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block mb-2 text-sm">
+                      Дата
+                    </label>
+                    <input
+                      type="date"
+                      className="w-full border border-[#E0E0E0] rounded px-4"
+                      style={{ height: "48px" }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-2 text-sm">
+                      Время
+                    </label>
+                    <input
+                      type="time"
+                      className="w-full border border-[#E0E0E0] rounded px-4"
+                      style={{ height: "48px" }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block mb-2 text-sm">
+                    Аудитория
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      className="flex-1 border border-[#E0E0E0] rounded px-4"
+                      style={{ height: "48px" }}
+                    >
+                      <option>Выберите аудиторию</option>
+                      <option>А-301</option>
+                      <option>Б-205</option>
+                      <option>В-104</option>
+                    </select>
+                    <button className="bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-4 rounded">
+                      Проверить доступность
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block mb-2 text-sm">
+                    Комиссия
+                  </label>
+                  <select
+                    multiple
+                    className="w-full border border-[#E0E0E0] rounded px-4 py-2"
+                    style={{ minHeight: "120px" }}
+                  >
+                    <option>Проф. Иванова А.А.</option>
+                    <option>Доц. Петров Б.Б.</option>
+                    <option>Ст. преп. Сидорова В.В.</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block mb-2 text-sm">
+                    Максимальное количество участников
+                  </label>
+                  <input
+                    type="number"
+                    defaultValue="20"
+                    className="w-full border border-[#E0E0E0] rounded px-4"
+                    style={{ height: "48px" }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="bg-white rounded-lg shadow-sm p-6 max-w-2xl">
+              <div className="mb-6 p-4 bg-blue-50 rounded">
+                <h4 className="mb-2">
+                  Предпросмотр уведомления
+                </h4>
+                <p className="text-sm text-gray-600">
+                  Здравствуйте! Вы назначены на пересдачу по
+                  дисциплине "Физика" 15.01.2024
+                  в 14:30 в аудитории А-301.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <h4 className="mb-3">Каналы уведомлений</h4>
+                  <label className="flex items-center gap-2 mb-2">
+                    <input type="checkbox" defaultChecked />
+                    <span>Отправить email</span>
+                  </label>
+                  <label className="flex items-center gap-2 mb-2">
+                    <input type="checkbox" />
+                    <span>Отправить SMS</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" defaultChecked />
+                    <span>Отправить в Telegram</span>
+                  </label>
+                </div>
+
+                <div>
+                  <label className="block mb-2 text-sm">
+                    Текст уведомления
+                  </label>
+                  <textarea
+                    className="w-full border border-[#E0E0E0] rounded px-4 py-2"
+                    rows={4}
+                    defaultValue="Здравствуйте! Вы назначены на пересдачу..."
+                  ></textarea>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Символов: 65 / 500
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="mb-3">Напоминания</h4>
+                  <label className="flex items-center gap-2 mb-2">
+                    <input type="checkbox" defaultChecked />
+                    <span>Напомнить за 3 дня</span>
+                  </label>
+                  <label className="flex items-center gap-2 mb-2">
+                    <input type="checkbox" defaultChecked />
+                    <span>Напомнить за 1 день</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" />
+                    <span>Напомнить за 1 час</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="max-w-4xl">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <h4 className="mb-4">Детали пересдачи</h4>
+                  <div className="space-y-2 text-sm">
+                    <p>
+                      <span className="text-gray-500">
+                        Дата:
+                      </span>{" "}
+                      15.01.2024
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Время:
+                      </span>{" "}
+                      14:30-16:00
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Аудитория:
+                      </span>{" "}
+                      А-301
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Дисциплина:
+                      </span>{" "}
+                      Физика
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <h4 className="mb-4">Студенты (3)</h4>
+                  <div className="space-y-2 text-sm">
+                    <p>Иванов И.И. (ЕФ-401)</p>
+                    <p>Петрова М.С. (МИ-302)</p>
+                    <p>Сидоров А.П. (ИКТ-201)</p>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <h4 className="mb-4">Комиссия</h4>
+                  <div className="space-y-2 text-sm">
+                    <p>
+                      Проф. Иванова А.А.{" "}
+                      <span className="text-gray-500">
+                        (председатель)
+                      </span>
+                    </p>
+                    <p>Доц. Петров Б.Б.</p>
+                    <p>Ст. преп. Сидорова В.В.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" />
+                  <span>
+                    Сохранить как шаблон для будущих пересдач
+                  </span>
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* Кнопки навигации */}
+          <div className="mt-8 flex justify-between">
+            <button
+              onClick={() =>
+                step > 1
+                  ? setStep(step - 1)
+                  : onNavigate("debts")
+              }
+              className="bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-6 py-2 rounded hover:bg-[#1976D2] hover:text-white"
+            >
+              {step === 1 ? "Отмена" : "Назад"}
+            </button>
+            <button
+              onClick={() => {
+                if (step < 4) {
+                  setStep(step + 1);
+                } else {
+                  onNavigate("calendar");
+                }
+              }}
+              className="bg-[#1976D2] text-white px-6 py-2 rounded hover:bg-[#1565C0]"
+            >
+              {step === 4 ? "Создать пересдачу" : "Далее"}
+            </button>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function StudentCardModal({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
+  const [activeTab, setActiveTab] = useState("info");
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="flex items-center justify-between p-6 border-b">
+          <h2>Карточка студента</h2>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        <div className="flex border-b">
+          {[
+            { id: "info", label: "Общая информация" },
+            { id: "debts", label: "Задолженности" },
+            { id: "docs", label: "Документы" },
+            { id: "history", label: "История" },
+            { id: "communication", label: "Коммуникация" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-6 py-3 border-b-2 transition-colors ${
+                activeTab === tab.id
+                  ? "border-[#1976D2] text-[#1976D2]"
+                  : "border-transparent hover:border-gray-300"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="p-6 overflow-y-auto flex-1">
+          {activeTab === "info" && (
+            <div className="space-y-6">
+              <div className="flex items-start gap-6">
+                <div className="w-32 h-32 bg-[#1976D2] rounded-full flex items-center justify-center text-white text-4xl">
+                  ИИ
+                </div>
+                <div className="flex-1">
+                  <h2 className="mb-1">Иванов Иван Иванович</h2>
+                  <p className="text-lg mb-2">
+                    Группа: МИ-401, 4 курс
+                  </p>
+                  <p className="text-gray-600 mb-2">
+                    Направление: Математика-информатика
+                  </p>
+                  <span className="inline-block bg-green-100 text-green-800 px-3 py-1 rounded text-sm">
+                    Активный
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <h4 className="mb-3">Контакты</h4>
+                  <div className="space-y-2 text-sm">
+                    <p>
+                      <span className="text-gray-500">
+                        Email:
+                      </span>{" "}
+                      ivanov@student.vgpu.ru
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Телефон:
+                      </span>{" "}
+                      +7 (999) 123-45-67
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Telegram:
+                      </span>{" "}
+                      @ivanov_student
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="mb-3">Дополнительно</h4>
+                  <div className="space-y-2 text-sm">
+                    <p>
+                      <span className="text-gray-500">
+                        Дата поступления:
+                      </span>{" "}
+                      01.09.2020
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Форма обучения:
+                      </span>{" "}
+                      Очная
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Основа обучения:
+                      </span>{" "}
+                      Бюджет
+                    </p>
+                    <p>
+                      <span className="text-gray-500">
+                        Куратор:
+                      </span>{" "}
+                      Проф. Петрова А.А.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t pt-6">
+                <h4 className="mb-4">Быстрые действия</h4>
+                <div className="flex gap-3">
+                  <button className="bg-[#1976D2] text-white px-4 py-2 rounded flex items-center gap-2">
+                    <Calendar className="w-4 h-4" />
+                    Создать пересдачу
+                  </button>
+                  <button className="bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-4 py-2 rounded flex items-center gap-2">
+                    <Mail className="w-4 h-4" />
+                    Отправить уведомление
+                  </button>
+                  <button className="bg-transparent border-2 border-[#1976D2] text-[#1976D2] px-4 py-2 rounded flex items-center gap-2">
+                    <Phone className="w-4 h-4" />
+                    Позвонить
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "debts" && (
+            <div className="space-y-4">
+              <div className="bg-red-50 border-l-4 border-red-500 p-4">
+                <h4 className="mb-2">
+                  Физика - Экзамен
+                </h4>
+                <p className="text-sm text-gray-600">
+                  Дата возникновения: 15.12.2023
+                </p>
+                <p className="text-sm text-gray-600">
+                  Срок ликвидации: 15.01.2024
+                </p>
+                <span className="inline-block bg-red-100 text-red-800 px-2 py-1 rounded text-xs mt-2">
+                  Активная
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GenericScreen({ title, active, onNavigate, children }: { title: string; active: string; onNavigate: (screen: Screen) => void; children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar active={active} onNavigate={onNavigate} />
+      <div className="flex-1">
+        <Header />
+        <main className="p-6">
+          <h2 className="mb-6">{title}</h2>
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function DocumentsContent() {
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              <FileText className="w-6 h-6 text-[#1976D2]" />
+            </div>
+            <h3>Приказы</h3>
+          </div>
+          <p className="text-gray-600 mb-4">Управление приказами об отчислении</p>
+          <button className="text-[#1976D2] hover:underline text-sm">Открыть →</button>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+              <FileText className="w-6 h-6 text-green-600" />
+            </div>
+            <h3>Справки</h3>
+          </div>
+          <p className="text-gray-600 mb-4">Генерация справок об успеваемости</p>
+          <button className="text-[#1976D2] hover:underline text-sm">Открыть →</button>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+              <FileText className="w-6 h-6 text-purple-600" />
+            </div>
+            <h3>Протоколы</h3>
+          </div>
+          <p className="text-gray-600 mb-4">Протоколы комиссий</p>
+          <button className="text-[#1976D2] hover:underline text-sm">Открыть →</button>
+        </div>
+      </div>
+      <div className="mt-6 bg-white rounded-lg shadow-sm p-6">
+        <h3 className="mb-4">Недавние документы</h3>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between p-3 hover:bg-gray-50 rounded">
+            <span>Приказ об отчислении №145</span>
+            <span className="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded">На подписи</span>
+          </div>
+          <div className="flex items-center justify-between p-3 hover:bg-gray-50 rounded">
+            <span>Протокол комиссии от 08.12.2024</span>
+            <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Подписан</span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ReportsContent() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="bg-white rounded-lg shadow-sm p-6">
+        <h3 className="mb-4">Статистика по направлению</h3>
+        <div className="space-y-3">
+          <div className="flex justify-between p-3 bg-gray-50 rounded">
+            <span>Всего студентов</span>
+            <span className="text-2xl">1,245</span>
+          </div>
+          <div className="flex justify-between p-3 bg-red-50 rounded">
+            <span>С задолженностями</span>
+            <span className="text-2xl text-red-600">95</span>
+          </div>
+          <div className="flex justify-between p-3 bg-green-50 rounded">
+            <span>Успеваемость</span>
+            <span className="text-2xl text-green-600">92%</span>
+          </div>
+        </div>
+      </div>
+      <div className="bg-white rounded-lg shadow-sm p-6">
+        <h3 className="mb-4">Быстрые отчеты</h3>
+        <div className="space-y-2">
+          <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded">Отчет по задолженностям</button>
+          <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded">Динамика пересдач</button>
+          <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded">Сводка по курсам</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminContent() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="bg-white rounded-lg shadow-sm p-6">
+        <h3 className="mb-4 flex items-center gap-2">
+          <Shield className="w-5 h-5 text-[#1976D2]" />
+          Управление пользователями
+        </h3>
+        <p className="text-gray-600 mb-4">Добавление и редактирование пользователей</p>
+        <button className="bg-[#1976D2] text-white px-4 py-2 rounded hover:bg-[#1565C0]">Управление</button>
+      </div>
+      <div className="bg-white rounded-lg shadow-sm p-6">
+        <h3 className="mb-4 flex items-center gap-2">
+          <Shield className="w-5 h-5 text-[#1976D2]" />
+          Роли и права доступа
+        </h3>
+        <p className="text-gray-600 mb-4">Настройка прав доступа</p>
+        <button className="bg-[#1976D2] text-white px-4 py-2 rounded hover:bg-[#1565C0]">Настроить</button>
+      </div>
+      <div className="bg-white rounded-lg shadow-sm p-6">
+        <h3 className="mb-4 flex items-center gap-2">
+          <Shield className="w-5 h-5 text-[#1976D2]" />
+          Импорт данных
+        </h3>
+        <p className="text-gray-600 mb-4">Загрузка данных из 1С, Excel</p>
+        <button className="bg-[#1976D2] text-white px-4 py-2 rounded hover:bg-[#1565C0]">Импортировать</button>
+      </div>
+      <div className="bg-white rounded-lg shadow-sm p-6">
+        <h3 className="mb-4 flex items-center gap-2">
+          <Shield className="w-5 h-5 text-[#1976D2]" />
+          Логи системы
+        </h3>
+        <p className="text-gray-600 mb-4">Журнал действий пользователей</p>
+        <button className="bg-[#1976D2] text-white px-4 py-2 rounded hover:bg-[#1565C0]">Просмотреть</button>
+      </div>
+    </div>
+  );
+}
+
+function SettingsContent() {
+  return (
+    <div className="max-w-3xl">
+      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <h3 className="mb-4">Профиль</h3>
+        <div className="space-y-4">
+          <div>
+            <label className="block mb-2 text-sm">ФИО</label>
+            <input 
+              type="text" 
+              defaultValue="Иванов Иван Иванович"
+              className="w-full border border-[#E0E0E0] rounded px-4"
+              style={{ height: '48px' }}
+            />
+          </div>
+          <div>
+            <label className="block mb-2 text-sm">Email</label>
+            <input 
+              type="email" 
+              defaultValue="ivanov@vgpu.ru"
+              className="w-full border border-[#E0E0E0] rounded px-4"
+              style={{ height: '48px' }}
+            />
+          </div>
+        </div>
+      </div>
+      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <h3 className="mb-4">Уведомления</h3>
+        <div className="space-y-3">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" defaultChecked />
+            <span>Email уведомления</span>
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" defaultChecked />
+            <span>Push уведомления</span>
+          </label>
+        </div>
+      </div>
+      <button className="bg-[#1976D2] text-white px-6 py-2 rounded hover:bg-[#1565C0] mr-2">Сохранить</button>
+    </div>
+  );
+}
+
+function HelpContent() {
+  return (
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <h3 className="mb-4 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[#1976D2]" />
+            Часто задаваемые вопросы
+          </h3>
+          <div className="space-y-3">
+            <details className="p-3 bg-gray-50 rounded">
+              <summary className="cursor-pointer">Как создать пересдачу?</summary>
+              <p className="mt-2 text-sm text-gray-600">Перейдите в раздел «Списки задолжников», выберите студентов и нажмите «Создать пересдачу».</p>
+            </details>
+            <details className="p-3 bg-gray-50 rounded">
+              <summary className="cursor-pointer">Как экспортировать данные?</summary>
+              <p className="mt-2 text-sm text-gray-600">В каждом разделе есть кнопка «Экспорт» в формате Excel или PDF.</p>
+            </details>
+          </div>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <h3 className="mb-4">Контакты поддержки</h3>
+          <div className="space-y-3">
+            <div className="p-3 bg-blue-50 rounded">
+              <p className="text-sm text-gray-600">Email</p>
+              <p>support@vgpu.ru</p>
+            </div>
+            <div className="p-3 bg-blue-50 rounded">
+              <p className="text-sm text-gray-600">Телефон</p>
+              <p>+7 (999) 000-00-00</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Sidebar({
+  active,
+  onNavigate,
+}: {
+  active: string;
+  onNavigate: (screen: Screen) => void;
+}) {
+  const menuItems = [
+    {
+      id: "dashboard",
+      label: "Дашборд",
+      screen: "dashboard" as Screen,
+    },
+    {
+      id: "debts",
+      label: "Списки задолжников",
+      screen: "debts" as Screen,
+    },
+    {
+      id: "calendar",
+      label: "Организация пересдач",
+      screen: "calendar" as Screen,
+    },
+    {
+      id: "docs",
+      label: "Документооборот",
+      screen: "documents" as Screen,
+    },
+    {
+      id: "reports",
+      label: "Отчетность",
+      screen: "reports" as Screen,
+    },
+    {
+      id: "admin",
+      label: "Администрирование",
+      screen: "admin" as Screen,
+    },
+  ];
+
+  return (
+    <aside className="w-64 bg-white border-r min-h-screen">
+      <div className="p-6">
+        <div className="flex justify-center mb-8">
+          <img 
+            src={logoIcon} 
+            alt="ВГПУ Логотип" 
+            className="w-24 h-24 object-contain"
+          />
+        </div>
+
+        <nav className="space-y-1">
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => onNavigate(item.screen)}
+              className={`w-full text-left px-4 py-2 rounded transition-colors ${
+                active === item.id
+                  ? "bg-[#1976D2] text-white"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+
+          <div className="border-t my-4"></div>
+
+          <button 
+            onClick={() => onNavigate("settings")}
+            className={`w-full text-left px-4 py-2 rounded hover:bg-gray-100 flex items-center gap-2 ${
+              active === "settings" ? "bg-[#1976D2] text-white" : ""
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+            Настройки
+          </button>
+          <button 
+            onClick={() => onNavigate("help")}
+            className={`w-full text-left px-4 py-2 rounded hover:bg-gray-100 flex items-center gap-2 ${
+              active === "help" ? "bg-[#1976D2] text-white" : ""
+            }`}
+          >
+            <HelpCircle className="w-4 h-4" />
+            Помощь
+          </button>
+          <button 
+            onClick={() => onNavigate("login")}
+            className="w-full text-left px-4 py-2 rounded hover:bg-gray-100 text-red-600 flex items-center gap-2"
+          >
+            <LogOut className="w-4 h-4" />
+            Выход
+          </button>
+        </nav>
+      </div>
+    </aside>
+  );
+}
+
+function Header() {
+  return (
+    <header className="bg-white border-b px-6 py-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <img 
+            src={logoIcon} 
+            alt="ВГПУ" 
+            className="w-10 h-10 object-contain"
+          />
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Поиск..."
+              className="border border-[#E0E0E0] rounded pl-10 pr-4"
+              style={{ height: "40px", width: "300px" }}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <button className="relative p-2 hover:bg-gray-100 rounded">
+            <Bell className="w-5 h-5" />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-[#1976D2] rounded-full flex items-center justify-center text-white">
+              И
+            </div>
+            <span className="text-sm">Иванов И.И.</span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
